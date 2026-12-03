@@ -164,3 +164,25 @@ Hooks.once("ready",()=>{
   }catch(e){console.error(ID,e);}finally{running=false;}
  },250);
 });
+
+Hooks.on("renderChatMessageHTML",(message,html)=>{
+ const root=dom(html);if(!root||!primary()||root.querySelector(".pa-manual-application"))return;
+ if(!["attack","usage","damage"].includes(message.type))return;
+ const v=configFor(message);if(!v?.enabled||v.mode!=="manual")return;
+ const descriptors=message.system?.targets??[];
+ if(!descriptors.length)return;
+ const row=document.createElement("div");row.className="pa-manual-application";
+ const applied=f(message,"manualApplied",[]);
+ for(const t of descriptors){
+  const id=t.token??t.actor;if(!id||applied.includes(id))continue;
+  row.append(makeButton(`Apply ${TYPES[v.type]?.name} d${v.die} — ${t.name}`,async()=>{
+   const key=message.uuid+id;if(busy.has(key))return;busy.add(key);
+   try{
+    const done=f(message,"manualApplied",[]);if(done.includes(id))return;
+    const doc=await fromUuid(id);const a=doc?.actor??doc;if(!a?.effects)return;
+    await apply(a,v.type,v.die);await message.setFlag(ID,"manualApplied",[...done,id]);
+   }finally{busy.delete(key);}
+  }));
+ }
+ (root.querySelector(".message-content")??root).append(row);
+});
