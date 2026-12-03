@@ -1,6 +1,6 @@
 # Persistent Damage & Afflictions
 
-**Version 0.2.0 — Experimental build**
+**Version 0.3.0 — Experimental build**
 
 A standalone Foundry VTT module for escalating and decaying persistent damage in D&D 5e. No Midi-QOL dependency. Developed for Foundry V14 and targeting D&D 5e 6.2.x (live compatibility testing pending).
 
@@ -96,17 +96,40 @@ Outside-combat automation processes afflictions every six unpaused real-time sec
 
 Existing worlds retain previously saved settings, including automatic damage. Check these settings before testing.
 
-## Overflow and spell catalog
+## Spell compendium
 
-Burning and Laceration Overflow produce additional typed damage rolls. Other Overflow effects currently produce descriptions and counters for manual adjudication. Corrosion's cumulative AC scar counter is tracked but does not automatically modify AC.
+The module ships the complete 58-spell catalog from the Persistent Damage & Afflictions supplement (pages 4–17). On first world load, the active GM automatically creates a normal world Item compendium named **Persistent Afflictions — Spells** using Foundry's native compendium API. This approach avoids shipping an unverified binary LevelDB database. The catalog source and native spell-item factory are bundled with the module.
 
-Import the existing spell reference catalog as GM:
+Open **Compendium Packs → Persistent Afflictions — Spells**. Drag individual spells directly onto an actor's sheet or into the Items directory. To import all spells as world Items, use the compendium's Import All Content command. The importer attempts to create folders for each spell level. It adds missing entries without creating duplicates and upgrades the old reference placeholders without overwriting already-authored or unrelated same-name items.
+
+If the pack does not appear, run this GM script macro:
 
 ```js
 await game.persistentAfflictions.importCatalog();
 ```
 
-The catalog creates world compendium reference entries, not fully automated spells. Consult the original supplement for full rules.
+| Spell level | Count |
+| --- | ---: |
+| Cantrips | 14 |
+| 1st | 9 |
+| 2nd | 17 |
+| 3rd | 7 |
+| 4th | 4 |
+| 5th | 4 |
+| 6th | 1 |
+| 8th | 1 |
+| 9th | 1 |
+| **Total** | **58** |
+
+Every item has its level, school, class eligibility in its description, casting time, range, components, duration, concentration, rules description, higher-level text, and a thematic icon referenced from the supplied D&D 5e spell sources. These are complete usable spell entries, with source rules expressed concisely rather than reproduced verbatim. Alternate spells retain their Alt. suffix and do not replace standard system spells.
+
+The factory generates 76 native activities (14 attack, 31 save, 2 damage, 29 utility). Chromatic Infliction and Esoteric Infliction offer individual activity choices for each damage type. Ongoing spell triggers, including Witch Bolt's pulse and Flaming Sphere's ram, use separate activities configured not to consume another spell slot. Straightforward attacks have affliction flags and save-based spells expose GM-confirmed application buttons, including separate outcomes when the spell applies an affliction even on a successful save. Persistent die scaling is configured for standard cantrip tiers and higher-level casts. Ordinary damage scaling is configured where it maps directly to the system's scaling fields.
+
+Special spell interactions such as transferring, converting, locking, purging and detonating afflictions, conditional damage, recurring area triggers, spell-specific duration or target scaling, and complex upcasting of repeat activities are not fully automated. Resolve these using the actual spell description and GM controls. In particular, follow-up activities may need the original slot level applied manually. Class eligibility is listed on each spell; native class spell-list registration is not included. All in-game activity behavior still requires testing.
+
+## Overflow
+
+Burning and Laceration Overflow produce additional typed damage rolls. Other Overflow effects currently produce descriptions and counters for manual adjudication. Corrosion's cumulative AC scar counter is tracked but does not automatically modify AC.
 
 ## Known limitations and testing status
 
@@ -114,13 +137,18 @@ This version is published on main for installation and testing, not certified fo
 
 - JavaScript syntax and randomized die-order tests passed during announcement development.
 - Live Foundry installation, HUD rendering, status icon availability, activity fields, Dice So Nice, hit detection, native damage calculations and multiplayer behavior require verification.
-- Non-damage Overflow penalties, automatic failed-save applications, and special spell interactions remain incomplete.
+- Non-damage Overflow penalties, fully automatic failed-save applications, special spell interactions and some complex spell scaling remain incomplete.
 - Outside-combat processing is limited to the active GM's viewed scene.
 - Robust multi-GM and combat-transition behavior still needs testing.
 
 No Foundry core or D&D 5e system files are modified.
 
 ## Changelog
+
+### 0.3.0
+- Complete 58-spell catalog with rules, source pages, thematic native icon paths, and 76 activities.
+- Automatic creation of a normal draggable world Item compendium, with duplicate-safe migration from the old reference catalog.
+- Multiple-choice elemental/esoteric activities, separate recurring spell activities, basic damage and persistent-die scaling, and GM-confirmed save application.
 
 ### 0.2.0
 - Separate token HUD controls and affliction toggles.
@@ -132,3 +160,7 @@ No Foundry core or D&D 5e system files are modified.
 
 ### 0.1.x
 - Initial persistent-die tracking, GM panel, Overflow notifications and spell reference catalog.
+
+## Source attribution
+
+Original homebrew content © 2026 Raizario, as stated in the supplied supplement. The supplement includes material from Wizards of the Coast LLC's System Reference Document 5.1, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This module references existing Foundry icon assets rather than redistributing them.
