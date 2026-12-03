@@ -1,3 +1,4 @@
+import { importSpellCatalog } from "./spell-catalog.mjs";
 const ID="persistent-afflictions";
 const DICE=[4,6,8,10,12];
 const TYPES={laceration:{name:"Laceration",damage:"slashing"},burning:{name:"Burning",damage:"fire"},poison:{name:"Poison",damage:"poison"},rot:{name:"Rot",damage:"necrotic"},corrosion:{name:"Corrosion",damage:"acid"},frostbite:{name:"Frostbite",damage:"cold"},"psychic-strain":{name:"Psychic Strain",damage:"psychic"},shock:{name:"Shock",damage:"lightning"}};
@@ -79,16 +80,18 @@ function selectedActor(){return canvas?.tokens?.controlled?.[0]?.actor??null;}
 function openPanel(){showActor(selectedActor());}
 function itemAffliction(item){return f(item,"weaponAffliction",null);}
 async function configureItem(item){if(!owned())return;const value=itemAffliction(item)||{};const choices=Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${value.type===k?"selected":""}>${v.name}</option>`).join("");
- const result=await foundry.applications.api.DialogV2.wait({window:{title:`Affliction configuration — ${item.name}`},content:`<div class="pa-config"><label><input id="pa-enabled" type="checkbox" ${value.enabled?"checked":""}/> Apply on a confirmed hit (GM-triggered)</label><label>Condition <select id="pa-type">${choices}</select></label><label>Initial die <select id="pa-die">${DICE.map(d=>`<option value="${d}" ${Number(value.die||4)===d?"selected":""}>d${d}</option>`).join("")}</select></label><p>Weapon application is a GM action, not an automatic hit detector in this release.</p></div>`,buttons:[{action:"save",label:"Save",default:true,callback:(_ev,b)=>({enabled:b.form.elements["pa-enabled"]?.checked??b.form.querySelector("#pa-enabled")?.checked,type:b.form.querySelector("#pa-type")?.value,die:Number(b.form.querySelector("#pa-die")?.value)})},{action:"cancel",label:"Cancel"}]});if(result?.type)await item.setFlag(ID,"weaponAffliction",{...result,mode:result.enabled?"on":"off"});
+ const result=await foundry.applications.api.DialogV2.wait({window:{title:`Affliction configuration — ${item.name}`},content:`<div class="pa-config"><label><input id="pa-enabled" type="checkbox" ${value.enabled?"checked":""}/> Apply on a confirmed hit (GM-triggered)</label><label>Condition <select id="pa-type">${choices}</select></label><label>Initial die <select id="pa-die">${DICE.map(d=>`<option value="${d}" ${Number(value.die||4)===d?"selected":""}>d${d}</option>`).join("")}</select></label><p>Weapon application is a GM action, not an automatic hit detector in this release.</p></div>`,buttons:[{action:"save",label:"Save",default:true,callback:(_ev,b)=>({enabled:b.form.elements["pa-enabled"]?.checked??b.form.querySelector("#pa-enabled")?.checked,type:b.form.querySelector("#pa-type")?.value,die:Number(b.form.querySelector("#pa-die")?.value)})},{action:"cancel",label:"Cancel"}]});if(result?.type){
+ const next={...result,mode:result.enabled?"on":"off"};
+ if(value.type===next.type&&Number(value.die)===Number(next.die)){if(value.scale)next.scale=value.scale;if(value.successDie)next.successDie=value.successDie;}
+ await item.setFlag(ID,"weaponAffliction",next);
+ }
 }
-async function importCatalog(){if(!owned())return;const res=await fetch(`modules/${ID}/scripts/spells.json`);if(!res.ok)throw Error("Spell catalog file unavailable");const spells=await res.json();let pack=game.packs.get(`${ID}.spells`);
- if(!pack){pack=await CompendiumCollection.createCompendium({type:"Item",label:"Persistent Afflictions — Spell Reference",name:"persistent-afflictions-spells",package:"world"});}
- const existing=new Set(pack.index.map(x=>x.name));const docs=spells.filter(x=>!existing.has(x.name)).map(x=>({name:x.name,type:"spell",img:"icons/svg/book.svg",system:{level:x.level,description:{value:`<p><em>Reference entry from Persistent Damage & Afflictions.</em></p><p>${esc(x.text).replaceAll("\n","<br>")}</p><p><strong>Automation:</strong> Apply or manipulate conditions through the GM Afflictions panel. This entry does not automatically execute complex spell interactions.</p>`}},flags:{[ID]:{reference:true}}}));
- if(docs.length)await Item.createDocuments(docs,{pack:pack.collection});ui.notifications.info(`Spell reference: ${docs.length} entries imported to ${pack.metadata.label}.`);
-}
+async function importCatalog(options={}){return importSpellCatalog(options);}
 Hooks.once("init",()=>{game.settings.register(ID,"autoDamage",{name:"Automatically apply combat persistent damage",hint:"Off: GM resolves each chat card. On: use native damage calculation and then step down.",scope:"world",config:true,type:Boolean,default:false});game.settings.register(ID,"combatTick",{name:"Resolve persistent damage at combat turn start",hint:"Uses GM combat turn updates. Keep only one GM actively processing combat turns.",scope:"world",config:true,type:Boolean,default:true});});
 Hooks.once("ready",()=>{game.persistentAfflictions={apply,step,tick,overflow,showActor,configureItem,importCatalog,types:TYPES,resolveDamage};
- if(owned()){ui.notifications.info("Persistent Afflictions ready. Select a token and use game.persistentAfflictions.showActor(canvas.tokens.controlled[0].actor) or the macro below.");}
+ if(primary()){
+ importCatalog({quiet:true}).catch(err=>{console.error(ID,"Spell compendium initialization failed",err);ui.notifications.error("Persistent Afflictions spell catalog: "+err.message+". Retry with game.persistentAfflictions.importCatalog().");});
+ }
 });
 let lastTurn="";
 Hooks.on("updateCombat",async(combat,changed)=>{if(!primary()||!combat.started||!game.settings.get(ID,"combatTick"))return;if(!("turn" in changed)&&!("round" in changed))return;const key=`${combat.id}:${combat.round}:${combat.turn}`;if(lastTurn===key)return;lastTurn=key;const actor=combat.combatant?.actor;if(actor)try{await tick(actor,game.settings.get(ID,"autoDamage"),true);}catch(e){console.error(ID,e);ui.notifications.error(`Persistent Afflictions: ${e.message}`);}});
@@ -126,6 +129,7 @@ function afflictionFields(item,activity=null){
  mode.value=v?.mode??(v?.enabled?"on":"inherit");type.value=v?.type??"burning";die.value=String(v?.die??4);
  box.append(makeButton("Save affliction",async()=>{
   const entry={mode:mode.value,enabled:mode.value==="on"||mode.value==="manual",type:type.value,die:Number(die.value)};
+  if(v?.type===entry.type&&Number(v.die)===entry.die){if(v.scale)entry.scale=v.scale;if(v.successDie)entry.successDie=v.successDie;}
   if(activity){const next=foundry.utils.deepClone(f(item,key,{}));next[activity.id]=entry;await item.setFlag(ID,key,next);}
   else await item.setFlag(ID,key,entry);
   ui.notifications.info("Persistent affliction saved");
@@ -150,7 +154,19 @@ function configFor(message){
  const activity=message.getAssociatedActivity?.(),item=activity?.item??message.getAssociatedItem?.();
  if(!item)return null;
  const a=activity&&f(item,"activityAfflictions",{})[activity.id];
- return a&&a.mode!=="inherit"?a:f(item,"weaponAffliction",null);
+ const v=a&&a.mode!=="inherit"?a:f(item,"weaponAffliction",null);
+ if(!v?.enabled||!v.scale||!DICE.includes(Number(v.die)))return v;
+ let increase=0,steps=0;
+ if(v.scale==="cantrip"){
+  increase=Number(item.system.scalingIncrease??0);
+  steps=Math.max(0,increase);
+ }else{
+  const origin=message.getOriginatingMessage?.();
+  increase=Math.max(0,Number(origin?.system?.scaling??message.system?.scaling??0)||0);
+  if(v.scale==="half")steps=Math.floor(increase/2);
+  else if(v.scale==="immolation"||v.scale==="blade-barrier")steps=increase>=2?1:0;
+ }
+ return {...v,die:DICE[Math.min(DICE.length-1,DICE.indexOf(Number(v.die))+steps)]};
 }
 Hooks.on("createChatMessage",async message=>{
  if(!primary()||message.type!=="attack")return;
@@ -179,26 +195,41 @@ Hooks.once("ready",()=>{
 
 Hooks.on("renderChatMessageHTML",(message,html)=>{
  const root=dom(html);if(!root||!primary()||root.querySelector(".pa-manual-application"))return;
- if(!["attack","usage","damage"].includes(message.type))return;
- const v=configFor(message);if(!v?.enabled||v.mode!=="manual")return;
+ // Use the usage card for save/utility/damage activities, rather than creating
+ // redundant application buttons on every associated roll message.
+ const activity=message.getAssociatedActivity?.();
+ if(activity&&activity.type!=="attack"&&message.type!=="usage")return;
+ if(activity?.type==="attack"&&message.type!=="attack")return;
+ if(!activity&&!["attack","usage"].includes(message.type))return;
+ const v=configFor(message);if(!v?.enabled||v.mode!=="manual"||!TYPES[v.type])return;
  const descriptors=message.system?.targets??[];
  if(!descriptors.length)return;
  const row=document.createElement("div");row.className="pa-manual-application";
  const applied=f(message,"manualApplied",[]);
+ const isSave=activity?.type==="save";
  for(const t of descriptors){
   const id=t.token??t.actor;if(!id||applied.includes(id))continue;
-  row.append(makeButton(`Apply ${TYPES[v.type]?.name} d${v.die} — ${t.name}`,async()=>{
-   const key=message.uuid+id;if(busy.has(key))return;busy.add(key);
-   try{
-    const done=f(message,"manualApplied",[]);if(done.includes(id))return;
-    const doc=await fromUuid(id);const a=doc?.actor??doc;if(!a?.effects)return;
-    await apply(a,v.type,v.die);await message.setFlag(ID,"manualApplied",[...done,id]);
-   }finally{busy.delete(key);}
-  }));
+  const result=isSave?message.system.outcomes?.get?.(t.token):null;
+  const options=isSave?(result==="success"?(v.successDie?[["Successful save",v.successDie]]:[]):
+    result==="failure"?[["Failed save",v.die]]:[["Failed save",v.die],...(v.successDie?[["Successful save",v.successDie]]:[])]):[["Apply",v.die]];
+  for(const [prefix,die] of options){
+   row.append(makeButton(`${prefix}: ${TYPES[v.type].name} d${die} — ${t.name}`,async()=>{
+    const key=message.uuid+id;if(busy.has(key))return;busy.add(key);
+    try{
+     const done=f(message,"manualApplied",[]);if(done.includes(id))return;
+     // Re-check native save results at click time, including legendary resistance.
+     const latest=isSave?message.system.outcomes?.get?.(t.token):null;
+     if(latest==="success"&&prefix==="Failed save"||latest==="failure"&&prefix==="Successful save"){
+      return ui.notifications.warn("The recorded saving throw result has changed. Reopen the usage card before applying the affliction.");
+     }
+     const doc=await fromUuid(id);const a=doc?.actor??doc;if(!a?.effects)return;
+     await apply(a,v.type,die);await message.setFlag(ID,"manualApplied",[...done,id]);
+    }finally{busy.delete(key);}
+   }));
+  }
  }
- (root.querySelector(".message-content")??root).append(row);
+ if(row.childElementCount)(root.querySelector(".message-content")??root).append(row);
 });
-
 const ANNOUNCEMENT_COLORS=Object.freeze({
  laceration:"#ff5364",burning:"#ff9a35",poison:"#a6ed55",rot:"#c49a65",
  corrosion:"#d4e84b",frostbite:"#76dfff","psychic-strain":"#d4a0ff",shock:"#ffe45c"
