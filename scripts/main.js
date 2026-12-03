@@ -15,7 +15,7 @@ async function apply(actor,type,die=4,forceEscalate=false){
  if(!owned())return ui.notifications.warn("Only the GM can change persistent afflictions in this version.");
  if(!actor||!TYPES[type])return;
  const existing=current(actor,type);let old=existing?Number(f(existing,"die",4)):0;
- if(existing){if(!forceEscalate&&game.settings.get(ID,"resetOnReapply")){await existing.update({name:`${TYPES[type].name} (d${DICE.includes(Number(die))?Number(die):4})`,[`flags.${ID}.die`]:DICE.includes(Number(die))?Number(die):4,disabled:false});return;}const index=DICE.indexOf(old);if(index===4){await overflow(actor,type,existing);return;}
+ if(existing){if(!forceEscalate&&game.settings.get(ID,"resetOnReapply")&&DICE.includes(Number(die))&&Number(die)>old){await existing.update({name:`${TYPES[type].name} (d${DICE.includes(Number(die))?Number(die):4})`,[`flags.${ID}.die`]:DICE.includes(Number(die))?Number(die):4,disabled:false});return;}const index=DICE.indexOf(old);if(index===4){await overflow(actor,type,existing);return;}
   await safeUpdate(existing,{name:`${TYPES[type].name} (d${DICE[index+1]})`,[`flags.${ID}.die`]:DICE[index+1]});return;
  }
  const size=DICE.includes(Number(die))?Number(die):4;
@@ -84,7 +84,7 @@ Hooks.on("renderItemSheet",(app,html)=>{if(!owned()||!app.item||!(["weapon","spe
 Hooks.on("getSceneControlButtons",controls=>{if(!owned())return;const tokens=Array.isArray(controls)?controls.find(x=>x.name==="tokens"):controls.tokens;if(!tokens)return;const tool={name:"persistent-afflictions",title:"Persistent Afflictions",icon:"fas fa-droplet",button:true,onClick:openPanel};if(Array.isArray(tokens.tools))tokens.tools.push(tool);else tokens.tools[tool.name]=tool;});
 
 Hooks.once("init",()=>{
- game.settings.register(ID,"resetOnReapply",{name:"Reset to starting die on reapplication",hint:"Instead of escalating or overflowing, replace the current die with the incoming starting die.",scope:"world",config:true,type:Boolean,default:false});
+ game.settings.register(ID,"resetOnReapply",{name:"Minimum starting die on reapplication",hint:"If the incoming starting die exceeds the current die, use the incoming die. Otherwise escalate normally, including Overflow at d12.",scope:"world",config:true,type:Boolean,default:false});
  game.settings.register(ID,"outsideCombat",{name:"Automatic persistent damage outside combat",hint:"Every six unpaused real-time seconds, process active afflictions on the GM's viewed scene, excluding combatants.",scope:"world",config:true,type:Boolean,default:false});
 });
 const dom=h=>h instanceof HTMLElement?h:h?.[0];
