@@ -18,7 +18,8 @@
     "img": "icons/magic/time/clock-stopwatch-white-blue.webp",
     "text": "Choose one creature within range suffering from a Persistent Effect and choose one such effect. It immediately deals its normal persistent damage and decreases by one die size; d4 ends. No Overflow is triggered.",
     "scaling": "At levels 5, 11 and 17, affect two, three and four creatures respectively. Each must be within range and have an effect to accelerate.",
-    "affliction": null
+    "affliction": null,
+    "page": 4
   },
   {
     "name": "Acid Splash Alt.",
@@ -38,7 +39,8 @@
     "img": "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
     "text": "Hurl a bubbling mass of acid at one creature within range, or two within range that are within 5 feet of each other. Each makes a Dexterity save; on failure it takes 1d6 acid damage and gains Corrosion (d4).",
     "scaling": "Corrosion becomes d6 at level 5, d8 at 11 and d10 at 17.",
-    "affliction": "corrosion:4"
+    "affliction": "corrosion:4",
+    "page": 4
   },
   {
     "name": "Caustic Glob",
@@ -58,7 +60,8 @@
     "img": "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
     "text": "Launch a concentrated glob of caustic fluid at one creature within range. Make a ranged spell attack; on a hit it takes 1d6 acid damage and gains Corrosion (d6).",
     "scaling": "Corrosion becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "corrosion:6"
+    "affliction": "corrosion:6",
+    "page": 4
   },
   {
     "name": "Create Bonfire Alt.",
@@ -80,7 +83,8 @@
     "img": "icons/magic/fire/flame-burning-fence.webp",
     "text": "Create a bonfire on visible ground within range, filling a 5-foot cube until the spell ends. A creature in it when cast makes a Dexterity save; failure deals 1d6 fire damage and Burning (d6). It also saves when entering the bonfire for the first time on a turn or ending its turn there. A creature can gain Burning from this spell only once per turn.",
     "scaling": "Burning becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "burning:6"
+    "affliction": "burning:6",
+    "page": 5
   },
   {
     "name": "Creeping Rot",
@@ -101,7 +105,8 @@
     "img": "icons/magic/unholy/strike-body-life-soul-green.webp",
     "text": "Accelerate the decay of a creature's flesh and muscle. The target makes a Constitution save. On failure it gains Rot (d6) and subtracts 1d4 from Strength and Dexterity saves until the end of its next turn.",
     "scaling": "Rot becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "rot:6"
+    "affliction": "rot:6",
+    "page": 5
   },
   {
     "name": "Ember Dart",
@@ -122,7 +127,8 @@
     "img": "icons/magic/fire/projectile-fireball-orange-green.webp",
     "text": "Launch a tiny intensely hot ember toward one creature within range. Make a ranged spell attack; on a hit it takes 1d4 fire damage and gains Burning (d4).",
     "scaling": "Burning becomes d6 at level 5, d8 at 11 and d10 at 17.",
-    "affliction": "burning:4"
+    "affliction": "burning:4",
+    "page": 5
   },
   {
     "name": "Frostbite Alt.",
@@ -144,7 +150,8 @@
     "img": "icons/magic/water/projectile-icecicle-glowing.webp",
     "text": "Numbing frost forms across one visible creature within range. It makes a Constitution save; on failure it takes 1d4 cold damage, gains Frostbite (d4), and its Speed is halved until the start of your next turn.",
     "scaling": "Frostbite becomes d6 at level 5, d8 at 11 and d10 at 17.",
-    "affliction": "frostbite:4"
+    "affliction": "frostbite:4",
+    "page": 5
   },
   {
     "name": "Mind Fracture",
@@ -165,7 +172,8 @@
     "img": "icons/magic/sonic/projectile-sound-rings-wave.webp",
     "text": "Flood one creature's mind with painful psychic interference. On a failed Wisdom save it takes 1d4 psychic damage and gains Psychic Strain (d6).",
     "scaling": "Psychic Strain becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "psychic-strain:6"
+    "affliction": "psychic-strain:6",
+    "page": 5
   },
   {
     "name": "Poison Spray Alt.",
@@ -187,7 +195,8 @@
     "img": "icons/magic/acid/pouring-gas-smoke-liquid.webp",
     "text": "Project noxious gas toward one visible creature within range. On a failed Constitution save it takes 1d8 poison damage and gains Poison (d6).",
     "scaling": "Poison becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "poison:6"
+    "affliction": "poison:6",
+    "page": 6
   },
   {
     "name": "Ray of Frost Alt.",
@@ -207,7 +216,8 @@
     "img": "icons/magic/water/projectile-icecicle-glowing.webp",
     "text": "A frigid beam streaks toward one creature within range. Make a ranged spell attack; on a hit it takes 1d6 cold damage and gains Frostbite (d6).",
     "scaling": "Frostbite becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "frostbite:6"
+    "affliction": "frostbite:6",
+    "page": 6
   },
   {
     "name": "Shallow Cuts",
@@ -227,7 +237,8 @@
     "img": "icons/magic/defensive/shield-barrier-blades-teal.webp",
     "text": "Conjure nearly invisible blades around one visible creature within range. Make a ranged spell attack; on a hit it takes 1d6 slashing damage and gains Laceration (d4).",
     "scaling": "Laceration becomes d6 at level 5, d8 at 11 and d10 at 17.",
-    "affliction": "laceration:4"
+    "affliction": "laceration:4",
+    "page": 6
   },
   {
     "name": "Static Jolt",
@@ -247,7 +258,8 @@
     "img": "icons/magic/lightning/claws-unarmed-strike-teal.webp",
     "text": "A thin arc of electricity leaps toward one creature within range. Make a ranged spell attack; on a hit it takes 1d4 lightning damage and gains Shock (d6).",
     "scaling": "Shock becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "shock:6"
+    "affliction": "shock:6",
+    "page": 6
   },
   {
     "name": "Sword Burst Alt.",
@@ -268,7 +280,8 @@
     "img": "icons/magic/defensive/shield-barrier-blades-teal.webp",
     "text": "Spectral blades sweep around you. Each other creature within 5 feet must succeed on a Dexterity save or take 1d4 slashing damage and gain Laceration (d4).",
     "scaling": "Laceration becomes d6 at level 5, d8 at 11 and d10 at 17.",
-    "affliction": "laceration:4"
+    "affliction": "laceration:4",
+    "page": 6
   },
   {
     "name": "Toxic Affliction",
@@ -289,7 +302,8 @@
     "img": "icons/magic/acid/dissolve-vomit-green-brown.webp",
     "text": "Introduce venomous magic into one visible creature within range. On a failed Constitution save it gains Poison (d6) and subtracts 1d4 from its next attack roll or saving throw before the end of its next turn.",
     "scaling": "Poison becomes d8 at level 5, d10 at 11 and d12 at 17.",
-    "affliction": "poison:6"
+    "affliction": "poison:6",
+    "page": 6
   },
   {
     "name": "Burning Hands Alt.",
@@ -308,7 +322,8 @@
     "img": "icons/magic/fire/blast-jet-stream-embers-red.webp",
     "text": "A sheet of flame shoots from your hands. Each creature in the 15-foot cone makes a Dexterity save. Failure deals 2d4 fire damage and Burning (d6); success deals half damage and no Burning.",
     "scaling": "For every two slot levels above 1st, damage increases by 2d4 and Burning increases one die size, maximum d12.",
-    "affliction": "burning:6"
+    "affliction": "burning:6",
+    "page": 7
   },
   {
     "name": "Caustic Pools",
@@ -330,7 +345,8 @@
     "img": "icons/magic/acid/dissolve-drip-droplet-smoke.webp",
     "text": "Create one 5-foot-radius pool of supernatural acid on a solid surface within range. It is difficult terrain. A creature entering a pool for the first time on a turn or starting its turn there makes a Dexterity save; failure grants Corrosion (d4). A creature can be affected only once per turn. Pools from the same casting cannot overlap.",
     "scaling": "Create one additional pool per slot level above 1st. Every two slot levels above 1st increase Corrosion one die size, maximum d12.",
-    "affliction": "corrosion:4"
+    "affliction": "corrosion:4",
+    "page": 7
   },
   {
     "name": "Chromatic Conversion",
@@ -350,7 +366,8 @@
     "img": "icons/magic/light/explosion-star-small-teal-purple.webp",
     "text": "Choose one creature within range suffering from Burning, Corrosion, Frostbite or Shock. Replace one of those effects with another from that list at the same Persistent Die. This is not a new application and cannot cause Overflow.",
     "scaling": "Target one additional creature per slot level above 1st.",
-    "affliction": null
+    "affliction": null,
+    "page": 7
   },
   {
     "name": "Chromatic Infliction",
@@ -370,7 +387,8 @@
     "img": "icons/magic/light/explosion-star-small-teal-purple.webp",
     "text": "Choose Burning (fire), Corrosion (acid), Frostbite (cold), or Shock (lightning). Make a ranged spell attack against one creature within range. On hit, deal 1d6 damage of the chosen type and apply the chosen Persistent Effect at d6.",
     "scaling": "Damage increases by 1d6 per slot level above 1st. Every two slot levels above 1st increase the Persistent Die one size, maximum d12.",
-    "affliction": null
+    "affliction": null,
+    "page": 7
   },
   {
     "name": "Cleanse Affliction",
@@ -392,7 +410,8 @@
     "img": "icons/magic/holy/prayer-hands-glowing-yellow-green.webp",
     "text": "Choose one creature within range and one Persistent Effect affecting it. Reduce its die one size; below d4 ends it.",
     "scaling": "Every two slot levels above 1st reduce the die one additional size and target one additional creature. You may choose different effects for each target.",
-    "affliction": null
+    "affliction": null,
+    "page": 8
   },
   {
     "name": "Frost Armor",
@@ -414,7 +433,8 @@
     "img": "icons/equipment/head/hat-pointed-buckle-leather-purple.webp",
     "text": "Coat a willing creature in supernatural frost. While unarmored its base AC is 12 + Dexterity modifier. Whenever hit by a melee attack, the attacker gains Frostbite (d4). Ends if the target dons armor or you dismiss it as an action.",
     "scaling": "Every two slot levels above 1st increase Frostbite one size, maximum d12.",
-    "affliction": null
+    "affliction": null,
+    "page": 8
   },
   {
     "name": "Icicle Javelin",
@@ -434,7 +454,8 @@
     "img": "icons/magic/water/projectile-ice-shard.webp",
     "text": "Hurl a spear of magically hardened ice. Make a ranged spell attack against one creature within range. On hit it takes 2d6 cold damage and gains Frostbite (d4).",
     "scaling": "Damage increases by 1d6 per slot level above 1st. Every two slot levels above 1st increase Frostbite one size, maximum d12.",
-    "affliction": "frostbite:4"
+    "affliction": "frostbite:4",
+    "page": 8
   },
   {
     "name": "Ray of Sickness Alt.",
@@ -453,7 +474,8 @@
     "img": "icons/magic/unholy/beam-impact-green.webp",
     "text": "A ray of sickening green energy lashes toward the target. Make a ranged spell attack. On hit it takes 1d8 poison damage and gains Poison (d6).",
     "scaling": "Damage increases by 1d8 per slot level above 1st. Every two slot levels above 1st increase Poison one size, maximum d12.",
-    "affliction": "poison:6"
+    "affliction": "poison:6",
+    "page": 8
   },
   {
     "name": "Witch Bolt Alt.",
@@ -473,7 +495,8 @@
     "img": "icons/magic/lightning/bolt-strike-blue.webp",
     "text": "A crackling arc connects you to one creature within range. Make a ranged spell attack; on hit it takes 2d4 lightning damage and gains Shock (d6). While the arc remains, you can use a bonus action on each turn to pulse it, automatically dealing 1d4 lightning damage and applying Shock again. Ends if the target leaves range or has total cover from you.",
     "scaling": "Both initial and pulse damage increase by 1d4 per slot level above 1st. Every two slot levels above 1st increase Shock one size, maximum d12.",
-    "affliction": "shock:6"
+    "affliction": "shock:6",
+    "page": 8
   },
   {
     "name": "Accelerated Decay",
@@ -494,7 +517,8 @@
     "img": "icons/magic/unholy/strike-body-life-soul-green.webp",
     "text": "Choose one visible creature within range. It makes a Constitution save; failure grants Rot (d6), success grants Rot (d4).",
     "scaling": "Every two slot levels above 2nd increase failed-save Rot one size, maximum d12. Successful-save Rot remains d4.",
-    "affliction": "rot:6:4"
+    "affliction": "rot:6:4",
+    "page": 9
   },
   {
     "name": "Chain Reaction",
@@ -514,7 +538,8 @@
     "img": "icons/magic/lightning/bolt-strike-sparks-teal.webp",
     "text": "Reaction when a creature you can see within 60 feet suffers Overflow. The effect erupts outward: each other creature within 10 feet of it gains d4 of the same Persistent Effect.",
     "scaling": "Increase radius by 5 feet per slot level above 2nd.",
-    "affliction": null
+    "affliction": null,
+    "page": 9
   },
   {
     "name": "Cloud of Daggers Alt.",
@@ -535,7 +560,8 @@
     "img": "icons/magic/defensive/shield-barrier-blades-teal.webp",
     "text": "Fill a 5-foot cube with spinning daggers. A creature takes 3d4 slashing damage and gains Laceration (d4) when it enters for the first time on a turn or starts its turn there. A creature can gain Laceration from this spell only once per turn.",
     "scaling": "Damage increases by 2d4 per slot level above 2nd. Every two slot levels above 2nd increase Laceration one size, maximum d12.",
-    "affliction": "laceration:4"
+    "affliction": "laceration:4",
+    "page": 9
   },
   {
     "name": "Cloud of Frost",
@@ -555,7 +581,8 @@
     "img": "icons/magic/air/fog-gas-smoke-dense-white.webp",
     "text": "Create a 10-foot-radius sphere of freezing mist, which is difficult terrain. A creature entering for the first time on a turn or starting its turn there makes a Constitution save; failure grants Frostbite (d4). A creature can be affected only once per turn.",
     "scaling": "Every two slot levels above 2nd increase radius by 5 feet and Frostbite one size, maximum d12.",
-    "affliction": "frostbite:4"
+    "affliction": "frostbite:4",
+    "page": 9
   },
   {
     "name": "Detonate Affliction",
@@ -575,7 +602,8 @@
     "img": "icons/magic/fire/barrier-shield-explosion-yellow.webp",
     "text": "Choose a creature within range suffering from a Persistent Effect, and choose one such effect. Immediately roll all damage it would deal naturally decaying from its current die to d4; deal the total at once (e.g., d10+d8+d6+d4). The chosen effect then ends. No Overflow.",
     "scaling": "Target one additional creature per slot level above 2nd, choosing and resolving each effect separately.",
-    "affliction": null
+    "affliction": null,
+    "page": 9
   },
   {
     "name": "Electrified Ground",
@@ -597,7 +625,8 @@
     "img": "icons/magic/lightning/bolt-strike-blue.webp",
     "text": "Choose a 15-foot square of solid surface within range. It is electrically charged difficult terrain. Creatures entering for the first time on a turn or starting there make a Constitution save; failure grants Shock (d6). Each creature can be affected once per turn.",
     "scaling": "Increase each side by 5 feet per slot level above 2nd.",
-    "affliction": "shock:6"
+    "affliction": "shock:6",
+    "page": 10
   },
   {
     "name": "Esoteric Conversion",
@@ -618,7 +647,8 @@
     "img": "icons/magic/unholy/hands-praying-fire-green.webp",
     "text": "Choose one creature within range suffering from Laceration, Poison, Rot or Psychic Strain. Replace one of those effects with another from that list at the same die. This is not a new application and cannot cause Overflow.",
     "scaling": "Target one additional creature per slot level above 2nd.",
-    "affliction": null
+    "affliction": null,
+    "page": 10
   },
   {
     "name": "Esoteric Infliction",
@@ -639,7 +669,8 @@
     "img": "icons/magic/unholy/hands-praying-fire-green.webp",
     "text": "Choose Laceration (Dexterity, slashing), Poison (Constitution, poison), Rot (Constitution, necrotic), or Psychic Strain (Intelligence, psychic). The target makes the associated save. Failure deals 2d6 of the listed damage and applies the chosen effect at d6. Success deals half damage and no effect.",
     "scaling": "Damage increases by 1d6 per slot level above 2nd. Every two slot levels above 2nd increase the Persistent Die one size, maximum d12.",
-    "affliction": null
+    "affliction": null,
+    "page": 10
   },
   {
     "name": "Execute Affliction",
@@ -660,7 +691,8 @@
     "img": "icons/skills/wounds/injury-pain-body-orange.webp",
     "text": "Choose one creature within range suffering from a Persistent Effect, and choose one effect. Deal damage equal to two rolls of its current Persistent Die, of its associated damage type. The effect is not reduced or removed.",
     "scaling": "Add one roll of the current die per slot level above 2nd.",
-    "affliction": null
+    "affliction": null,
+    "page": 10
   },
   {
     "name": "Flaming Sphere Alt.",
@@ -679,7 +711,8 @@
     "img": "icons/magic/fire/flame-burning-earth-yellow.webp",
     "text": "Create a 5-foot-diameter sphere of flame in an unoccupied space within range. As a bonus action move it up to 30 feet and ram a nearby creature. Make a melee spell attack; on hit it takes 2d6 fire damage and gains Burning (d4). Bright light 20 feet, dim light another 20 feet.",
     "scaling": "Every two slot levels above 2nd increase damage by 1d6 and Burning one die size, maximum d12.",
-    "affliction": null
+    "affliction": null,
+    "page": 11
   },
   {
     "name": "Gust of Wind Alt.",
@@ -700,7 +733,8 @@
     "img": "icons/magic/air/air-wave-gust-blue.webp",
     "text": "A line of strong wind blasts from you for the duration. The spell otherwise follows the normal rules for Gust of Wind. Whenever a creature fails its Strength save against the wind, it also gains Laceration (d4). A creature can gain Laceration from this spell only once per turn.",
     "scaling": "",
-    "affliction": "laceration:4"
+    "affliction": "laceration:4",
+    "page": 11
   },
   {
     "name": "Inflict Poison",
@@ -722,7 +756,8 @@
     "img": "icons/magic/acid/dissolve-vomit-green-brown.webp",
     "text": "Choose one visible creature within range. It makes a Constitution save; failure grants Poison (d10), success grants Poison (d6).",
     "scaling": "Target one additional creature per slot level above 2nd.",
-    "affliction": "poison:10:6"
+    "affliction": "poison:10:6",
+    "page": 11
   },
   {
     "name": "Mark Affliction",
@@ -745,7 +780,8 @@
     "img": "icons/magic/symbols/star-yellow.webp",
     "text": "Choose one creature within range suffering from a Persistent Effect and choose one effect. Until the spell ends, the first time each round it takes damage from that effect, immediately apply that effect again. This can occur only once before the start of your next turn.",
     "scaling": "4th-level slot: 10 minutes; 6th: 1 hour; 8th or higher: 8 hours.",
-    "affliction": null
+    "affliction": null,
+    "page": 11
   },
   {
     "name": "Melf’s Acid Arrow Alt.",
@@ -764,7 +800,8 @@
     "img": "icons/skills/ranged/arrow-flying-poisoned-green.webp",
     "text": "A shimmering acid arrow streaks toward one creature. Make a ranged spell attack. On hit it takes 4d4 acid damage and gains Corrosion (d6); on miss it takes half the initial damage and no Corrosion.",
     "scaling": "Damage increases by 1d4 per slot level above 2nd. Every two slot levels above 2nd increase Corrosion one size, maximum d12.",
-    "affliction": "corrosion:6"
+    "affliction": "corrosion:6",
+    "page": 11
   },
   {
     "name": "Overflow Exploit",
@@ -784,7 +821,8 @@
     "img": "icons/magic/unholy/hands-praying-fire-green.webp",
     "text": "Reaction when a creature you can see within 60 feet suffers Overflow. The triggering Overflow occurs one additional time; resolve it immediately.",
     "scaling": "Every two slot levels above 2nd cause one additional Overflow.",
-    "affliction": null
+    "affliction": null,
+    "page": 12
   },
   {
     "name": "Persistent Transfer",
@@ -806,7 +844,8 @@
     "img": "icons/magic/movement/abstract-ribbons-red-orange.webp",
     "text": "Choose one Persistent Effect, two creatures within range suffering from it (contributors), and a third creature as recipient. Remove the effect from each contributor. Take the highest contributor die and increase it one size for every additional contributor after the first. The recipient gains that die; if above d12, it instead gains d12 and immediately suffers Overflow.",
     "scaling": "Choose one additional contributor per slot level above 2nd.",
-    "affliction": null
+    "affliction": null,
+    "page": 12
   },
   {
     "name": "Ward Against Affliction",
@@ -830,7 +869,8 @@
     "img": "icons/skills/toxins/cup-glass-poisoned-held.webp",
     "text": "Choose one willing creature within range. At the start of each of its turns, before persistent damage, choose an effect affecting it and reduce its die one size. Below d4 ends it before damage.",
     "scaling": "Target one additional creature per slot level above 2nd.",
-    "affliction": null
+    "affliction": null,
+    "page": 12
   },
   {
     "name": "Escalate Affliction",
@@ -850,7 +890,8 @@
     "img": "icons/magic/control/voodoo-doll-pain-damage-pink.webp",
     "text": "Choose a point within range. For each creature of your choice in a 20-foot-radius sphere centered there with a Persistent Effect, choose one effect and increase its die one size. Increasing d12 triggers Overflow normally.",
     "scaling": "Increase radius by 5 feet per slot level above 3rd.",
-    "affliction": null
+    "affliction": null,
+    "page": 13
   },
   {
     "name": "Flash Freeze",
@@ -870,7 +911,8 @@
     "img": "icons/magic/water/barrier-ice-wall-snow.webp",
     "text": "Supernatural cold erupts in a 20-foot-radius sphere at a point within range. Each creature makes a Constitution save; failure deals 6d6 cold damage and Frostbite (d8), success half damage and no Frostbite.",
     "scaling": "Damage increases by 1d6 per slot level above 3rd. Every two slot levels above 3rd increase Frostbite one size, maximum d12.",
-    "affliction": "frostbite:8"
+    "affliction": "frostbite:8",
+    "page": 13
   },
   {
     "name": "Lock Affliction",
@@ -889,7 +931,8 @@
     "img": "icons/magic/control/encase-creature-humanoid-hold.webp",
     "text": "Choose one creature within range suffering from a Persistent Effect, and one effect. For the duration its die does not decrease after start-of-turn damage. Other abilities and spells can still remove or reduce it. If the effect ends, this spell ends.",
     "scaling": "5th-level slot: 10 minutes; 7th: 1 hour; 9th: 8 hours.",
-    "affliction": null
+    "affliction": null,
+    "page": 13
   },
   {
     "name": "Mental Fog",
@@ -910,7 +953,8 @@
     "img": "icons/magic/air/fog-gas-smoke-dense-white.webp",
     "text": "Create a 20-foot-radius sphere of oppressive psychic interference at a point within range. A creature entering for the first time on a turn or starting its turn there makes a Wisdom save; failure grants Psychic Strain (d6). Each creature can be affected once per turn.",
     "scaling": "Every two slot levels above 3rd increase Psychic Strain one size, maximum d12.",
-    "affliction": "psychic-strain:6"
+    "affliction": "psychic-strain:6",
+    "page": 13
   },
   {
     "name": "Siphon Affliction",
@@ -930,7 +974,8 @@
     "img": "icons/magic/unholy/hand-claw-fire-blue.webp",
     "text": "Choose one willing creature within range. Whenever it takes persistent damage, resolve that damage first, then it gains temporary HP equal to twice the damage taken. These temporary HP do not stack with themselves.",
     "scaling": "Every two slot levels above 3rd target one additional willing creature.",
-    "affliction": null
+    "affliction": null,
+    "page": 14
   },
   {
     "name": "Spread Affliction",
@@ -952,7 +997,8 @@
     "img": "icons/magic/acid/dissolve-vomit-green-brown.webp",
     "text": "Choose one creature within range suffering from a Persistent Effect and choose one effect. Choose another creature within 30 feet of the first; it gains the same effect at the same die.",
     "scaling": "Per slot level above 3rd, jump to one additional creature within 30 feet of the immediately preceding target. Each creature can be targeted only once by this casting.",
-    "affliction": null
+    "affliction": null,
+    "page": 14
   },
   {
     "name": "Wave of Conflagration",
@@ -972,7 +1018,8 @@
     "img": "icons/magic/fire/blast-jet-stream-embers-red.webp",
     "text": "A wave of flame erupts in a 30-foot-long, 15-foot-wide line. Each creature makes a Dexterity save; failure grants Burning (d10), success no Burning. Unattended flammable plants, objects and similar materials ignite.",
     "scaling": "Increase line length by 15 feet per slot level above 3rd.",
-    "affliction": "burning:10"
+    "affliction": "burning:10",
+    "page": 14
   },
   {
     "name": "Affliction Aura",
@@ -993,7 +1040,8 @@
     "img": "icons/magic/light/orb-hands-humanoid-yellow.webp",
     "text": "An aura of worsening affliction surrounds you. At the start of an enemy's turn in the aura, if it has persistent effects, choose one and apply it again at d4. Each creature can be affected once per turn.",
     "scaling": "Increase aura radius by 5 feet per slot level above 4th.",
-    "affliction": null
+    "affliction": null,
+    "page": 15
   },
   {
     "name": "Blight Alt.",
@@ -1014,7 +1062,8 @@
     "img": "icons/magic/unholy/strike-body-life-soul-green.webp",
     "text": "Necromantic energy decays a visible creature within range. On a failed Constitution save it takes 6d8 necrotic damage and gains Rot (d8); success half damage and no Rot. Plant creatures and magical plants make this save with disadvantage.",
     "scaling": "Damage increases by 1d8 per slot level above 4th. Every two slot levels above 4th increase Rot one size, maximum d12.",
-    "affliction": "rot:8"
+    "affliction": "rot:8",
+    "page": 15
   },
   {
     "name": "Rending Tornado",
@@ -1034,7 +1083,8 @@
     "img": "icons/magic/air/air-wave-gust-blue.webp",
     "text": "Create a violently rotating 10-foot-radius, 40-foot-high cylinder. A creature entering for the first time on a turn or starting there makes a Strength save. Failure grants Laceration (d8), lifts it up to 20 feet vertically, then it falls. Success grants Laceration (d4) without lifting. Each creature can be affected once per turn.",
     "scaling": "Increase height by 10 feet per slot level above 4th. Failed-save Laceration becomes d10 at 6th and d12 at 8th. Successful-save Laceration remains d4.",
-    "affliction": "laceration:8:4"
+    "affliction": "laceration:8:4",
+    "page": 15
   },
   {
     "name": "Vitriolic Sphere Alt.",
@@ -1053,7 +1103,8 @@
     "img": "icons/magic/acid/orb-bubble-smoke-drip.webp",
     "text": "A glowing acid sphere explodes in a 20-foot-radius sphere within range. Each creature makes a Dexterity save; failure deals 10d4 acid damage and Corrosion (d8), success half damage and no Corrosion.",
     "scaling": "Damage increases by 2d4 per slot level above 4th. Every two slot levels above 4th increase Corrosion one size, maximum d12.",
-    "affliction": "corrosion:8"
+    "affliction": "corrosion:8",
+    "page": 15
   },
   {
     "name": "Cloudkill Alt.",
@@ -1072,7 +1123,8 @@
     "img": "icons/magic/acid/dissolve-pool-bubbles.webp",
     "text": "Create a 20-foot-radius sphere of poisonous fog within range. It is heavily obscured. A creature entering for the first time on a turn or starting its turn there makes a Constitution save; failure deals 5d8 poison damage and Poison (d8), success half damage and no Poison. The cloud moves 10 feet away from you at the start of each of your turns.",
     "scaling": "Damage increases by 1d8 per slot level above 5th. Every two slot levels above 5th increase Poison one size, maximum d12.",
-    "affliction": "poison:8"
+    "affliction": "poison:8",
+    "page": 16
   },
   {
     "name": "Cone of Cold Alt.",
@@ -1091,7 +1143,8 @@
     "img": "icons/magic/air/wind-tornado-wall-blue.webp",
     "text": "Freezing air erupts from you. Each creature in the 60-foot cone makes a Constitution save; failure deals 8d8 cold damage and Frostbite (d8), success half damage and no Frostbite.",
     "scaling": "Damage increases by 1d8 per slot level above 5th. Every two slot levels above 5th increase Frostbite one size, maximum d12.",
-    "affliction": "frostbite:8"
+    "affliction": "frostbite:8",
+    "page": 16
   },
   {
     "name": "Immolation Alt.",
@@ -1110,7 +1163,8 @@
     "img": "icons/magic/fire/flame-burning-fence.webp",
     "text": "Flames engulf one visible creature within range. On a failed Dexterity save it takes 6d6 fire damage and gains Burning (d10); success half damage and no Burning. The spell ends if its Burning ends.",
     "scaling": "7th-level slot or higher: damage becomes 8d6 and Burning d12.",
-    "affliction": "burning:10"
+    "affliction": "burning:10",
+    "page": 16
   },
   {
     "name": "Synaptic Static Alt.",
@@ -1131,7 +1185,8 @@
     "img": "icons/magic/sonic/projectile-sound-rings-wave.webp",
     "text": "Psychic energy explodes in a 20-foot-radius sphere within range. Each creature makes an Intelligence save; failure deals 8d6 psychic damage and Psychic Strain (d8), success half damage and no Psychic Strain.",
     "scaling": "Damage increases by 1d6 per slot level above 5th. Every two slot levels above 5th increase Psychic Strain one size, maximum d12.",
-    "affliction": "psychic-strain:8"
+    "affliction": "psychic-strain:8",
+    "page": 16
   },
   {
     "name": "Blade Barrier Alt.",
@@ -1149,7 +1204,8 @@
     "img": "icons/magic/defensive/shield-barrier-blades-teal.webp",
     "text": "Create a wall of whirling magical blades, straight or ring-shaped using the normal spell dimensions. A creature entering for the first time on a turn or starting its turn there makes a Dexterity save; failure deals 5d10 slashing damage and Laceration (d8), success half damage and no Laceration. Each creature can gain Laceration once per turn from this spell.",
     "scaling": "8th-level slot or higher: Laceration becomes d10.",
-    "affliction": "laceration:8"
+    "affliction": "laceration:8",
+    "page": 17
   },
   {
     "name": "Power Word Purge",
@@ -1169,7 +1225,8 @@
     "img": "icons/magic/life/heart-red-blue.webp",
     "text": "Speak a word that violently purges lingering afflictions. Choose one visible creature within range. All Persistent Effects affecting it immediately end.",
     "scaling": "",
-    "affliction": null
+    "affliction": null,
+    "page": 17
   },
   {
     "name": "Power Word Affliction",
@@ -1190,6 +1247,7 @@
     "img": "icons/magic/death/projectile-skull-flaming-yellow.webp",
     "text": "Speak a word of absolute ruin. Choose one visible creature within range. If it has 150 HP or fewer, it immediately gains Burning, Corrosion, Frostbite, Laceration, Poison, Psychic Strain, Rot and Shock, all at d12. No saving throw. If it has more than 150 HP, no effect.",
     "scaling": "",
-    "affliction": null
+    "affliction": null,
+    "page": 17
   }
 ]
