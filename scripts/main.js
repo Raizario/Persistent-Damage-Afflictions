@@ -22,10 +22,10 @@ async function apply(actor,type,die=4,forceEscalate=false){
  await actor.createEmbeddedDocuments("ActiveEffect",[{name:`${TYPES[type].name} (d${size})`,img:iconFor(type),statuses:[`pa-${type}`],disabled:false,transfer:false,changes:[],flags:{[ID]:{type,die:size,overflow:0}}}]);
 }
 async function step(actor,type,delta){if(!owned())return;const e=current(actor,type);if(!e){if(delta>0)await apply(actor,type,4);return;}let i=DICE.indexOf(Number(f(e,"die",4)));if(delta>0){await apply(actor,type,4,true);return;}if(i<=0)await e.delete();else await e.update({name:`${TYPES[type].name} (d${DICE[i-1]})`,[`flags.${ID}.die`]:DICE[i-1]});}
-async function damage(actor,formula,type,flavor,e=null,auto=false){
+async function damage(actor,formula,type,flavor,e=null,auto=false,announcement=null){
  const roll=await new CONFIG.Dice.DamageRoll(formula,{}, {type,configured:true}).evaluate();
  const pending={actor:actor.uuid,type,value:roll.total,effect:e?.id??null,die:e?Number(f(e,"die",4)):null,resolved:false};
- const message=await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:`${flavor} — ${type} damage`,flags:{[ID]:{pending}}});
+ const message=await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:`${flavor} — ${type} damage`,flags:{[ID]:{pending,announcement}}});
  if(auto&&message)await resolveDamage(message,1);
  return roll;
 }
@@ -54,13 +54,25 @@ async function overflow(actor,type,e){const count=Number(f(e,"overflow",0))+1;aw
  if(type==="corrosion")await actor.setFlag(ID,"corrosionScar",Number(f(actor,"corrosionScar",0))+1);
  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="pa-overflow"><h3>${esc(TYPES[type].name)} — Overflow Stage ${count}</h3><p>${esc(msg)}</p><p>Persistent die remains at <strong>d12</strong>. Apply any non-damage effects manually.</p></div>`});
 }
-async function tick(actor,auto=false){if(!owned())return;for(const [type,def] of Object.entries(TYPES)){
- const e=current(actor,type);if(!e||e.disabled)continue;
- if(!e.statuses.has(`pa-${type}`))await e.update({img:iconFor(type),statuses:[`pa-${type}`]});
- const die=Number(f(e,"die",4));if(!DICE.includes(die))continue;
- if(game.messages.contents.some(m=>{const p=f(m,"pending",null);return p&&!p.resolved&&p.actor===actor.uuid&&p.effect===e.id&&p.die===die;}))continue;
- await damage(actor,`1d${die}`,def.damage,`${def.name} persistent damage`,e,auto);
- }}
+function orderAfflictions(entries){
+ // Shuffle first, then stable-sort by severity to make every tied order equally likely.
+ for(let i=entries.length-1;i>0;i--){
+  const j=Math.floor(Math.random()*(i+1));[entries[i],entries[j]]=[entries[j],entries[i]];
+ }
+ return entries.sort((a,b)=>b.die-a.die);
+}
+async function tick(actor,auto=false,announce=false){
+ if(!owned())return;
+ const entries=orderAfflictions(Object.entries(TYPES).map(([type,def])=>{
+  const e=current(actor,type);return {type,def,e,die:e?Number(f(e,"die",4)):0};
+ }).filter(({e,die})=>e&&!e.disabled&&DICE.includes(die)));
+ for(const {type,def,e,die} of entries){
+  if(!actor.effects.get(e.id)||e.disabled||Number(f(e,"die",4))!==die)continue;
+  if(!e.statuses.has(`pa-${type}`))await e.update({img:iconFor(type),statuses:[`pa-${type}`]});
+  if(game.messages.contents.some(m=>{const p=f(m,"pending",null);return p&&!p.resolved&&p.actor===actor.uuid&&p.effect===e.id&&p.die===die;}))continue;
+  await damage(actor,`1d${die}`,def.damage,`${def.name} persistent damage`,e,auto,announce?type:null);
+ }
+}
 function controls(actor){const items=Object.entries(TYPES).map(([key,def])=>{const e=current(actor,key);const die=e?`d${f(e,"die",4)}`:"—";return `<div class="pa-line"><strong>${esc(def.name)}</strong><span>${die}</span><button type="button" data-pa="toggle" data-type="${key}">${e?"On":"Off"}</button><button type="button" data-pa="add" data-type="${key}">+</button><button type="button" data-pa="down" data-type="${key}">−</button></div>`;}).join("");return `<div class="pa-panel"><p>GM condition controls. + reapplies or overflows at d12; − steps down.</p>${items}<hr/><button type="button" data-pa="tick">Resolve start-of-turn damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;}
 async function showActor(actor){if(!actor)return ui.notifications.warn("Select a token or open an actor first.");const w=new foundry.applications.api.DialogV2({window:{title:`Afflictions — ${actor.name}`},content:controls(actor),buttons:[{action:"close",label:"Close",default:true}],render:(_ev,el)=>{el.querySelectorAll("[data-pa]").forEach(b=>b.addEventListener("click",async()=>{let action=b.dataset.pa,type=b.dataset.type;try{if(action==="toggle"){const e=current(actor,type);if(e)await e.delete();else await apply(actor,type,4);}if(action==="add")await step(actor,type,1);if(action==="down")await step(actor,type,-1);if(action==="tick")await tick(actor);if(action==="clear-scar")await actor.unsetFlag(ID,"corrosionScar");w.close();await showActor(actor);}catch(err){console.error(ID,err);ui.notifications.error(err.message);}}));}});await w.render(true);}
 function selectedActor(){return canvas?.tokens?.controlled?.[0]?.actor??null;}
@@ -79,7 +91,7 @@ Hooks.once("ready",()=>{game.persistentAfflictions={apply,step,tick,overflow,sho
  if(owned()){ui.notifications.info("Persistent Afflictions ready. Select a token and use game.persistentAfflictions.showActor(canvas.tokens.controlled[0].actor) or the macro below.");}
 });
 let lastTurn="";
-Hooks.on("updateCombat",async(combat,changed)=>{if(!primary()||!combat.started||!game.settings.get(ID,"combatTick"))return;if(!("turn" in changed)&&!("round" in changed))return;const key=`${combat.id}:${combat.round}:${combat.turn}`;if(lastTurn===key)return;lastTurn=key;const actor=combat.combatant?.actor;if(actor)try{await tick(actor,game.settings.get(ID,"autoDamage"));}catch(e){console.error(ID,e);ui.notifications.error(`Persistent Afflictions: ${e.message}`);}});
+Hooks.on("updateCombat",async(combat,changed)=>{if(!primary()||!combat.started||!game.settings.get(ID,"combatTick"))return;if(!("turn" in changed)&&!("round" in changed))return;const key=`${combat.id}:${combat.round}:${combat.turn}`;if(lastTurn===key)return;lastTurn=key;const actor=combat.combatant?.actor;if(actor)try{await tick(actor,game.settings.get(ID,"autoDamage"),true);}catch(e){console.error(ID,e);ui.notifications.error(`Persistent Afflictions: ${e.message}`);}});
 Hooks.on("renderItemSheet",(app,html)=>{if(!owned()||!app.item||!(["weapon","spell"].includes(app.item.type)))return;const root=html instanceof HTMLElement?html:html?.[0];if(!root)return;const b=document.createElement("button");b.type="button";b.className="pa-item-button";b.textContent="Persistent Affliction Settings";b.addEventListener("click",()=>configureItem(app.item));root.querySelector(".window-content")?.prepend(b);});
 Hooks.on("getSceneControlButtons",controls=>{if(!owned())return;const tokens=Array.isArray(controls)?controls.find(x=>x.name==="tokens"):controls.tokens;if(!tokens)return;const tool={name:"persistent-afflictions",title:"Persistent Afflictions",icon:"fas fa-droplet",button:true,onClick:openPanel};if(Array.isArray(tokens.tools))tokens.tools.push(tool);else tokens.tools[tool.name]=tool;});
 
@@ -185,4 +197,42 @@ Hooks.on("renderChatMessageHTML",(message,html)=>{
   }));
  }
  (root.querySelector(".message-content")??root).append(row);
+});
+
+const ANNOUNCEMENT_COLORS=Object.freeze({
+ laceration:"#ff5364",burning:"#ff9a35",poison:"#a6ed55",rot:"#c49a65",
+ corrosion:"#d4e84b",frostbite:"#76dfff","psychic-strain":"#d4a0ff",shock:"#ffe45c"
+});
+let announcementQueue=Promise.resolve();
+const announcementSeen=new Set();
+function enqueueAnnouncement(type){
+ const def=TYPES[type],color=ANNOUNCEMENT_COLORS[type];
+ if(!def||!color)return;
+ announcementQueue=announcementQueue.catch(err=>console.error(ID,err)).then(async()=>{
+  const node=document.createElement("div");
+  node.className="pa-screen-announcement";
+  node.textContent=def.name+" Occurs!";
+  node.style.setProperty("--pa-announcement-color",color);
+  node.style.left=(20+Math.random()*45)+"%";
+  node.style.top=(20+Math.random()*55)+"%";
+  document.body.append(node);
+  try{await new Promise(resolve=>setTimeout(resolve,1150));}
+  finally{node.remove();}
+  await new Promise(resolve=>setTimeout(resolve,150));
+ });
+}
+Hooks.once("init",()=>{
+ game.settings.register(ID,"screenAnnouncements",{
+  name:"Show persistent affliction screen announcements",
+  hint:"Display colored floating text for start-of-turn afflictions. This preference is individual to each user.",
+  scope:"client",config:true,type:Boolean,default:true
+ });
+});
+Hooks.on("createChatMessage",message=>{
+ const type=f(message,"announcement",null);
+ if(!type||!Object.hasOwn(ANNOUNCEMENT_COLORS,type)||!message.visible||message.isContentVisible===false||!game.settings.get(ID,"screenAnnouncements")||announcementSeen.has(message.id))return;
+ // The existing live damage message is only a transport; no extra chat entry is created.
+ announcementSeen.add(message.id);
+ if(announcementSeen.size>256)announcementSeen.delete(announcementSeen.values().next().value);
+ enqueueAnnouncement(type);
 });
