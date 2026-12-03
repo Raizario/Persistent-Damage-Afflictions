@@ -6,6 +6,7 @@
     "classes": [
       "Cleric",
       "Sorcerer",
+      "Warlock",
       "Wizard"
     ],
     "activation": "b",
