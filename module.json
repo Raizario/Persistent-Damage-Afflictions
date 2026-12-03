@@ -1,8 +1,8 @@
 {
   "id": "persistent-afflictions",
   "title": "Persistent Damage & Afflictions",
-  "description": "Persistent afflictions with native damage rolls, token controls, activity configuration, and animated turn-start announcements.",
-  "version": "0.2.0",
+  "description": "Persistent afflictions, native damage and turn announcements, plus a 58-spell draggable compendium.",
+  "version": "0.3.0",
   "authors": [
     {
       "name": "Xen'drik Campaign Tools"
@@ -18,8 +18,7 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "6.1.1",
-          "verified": "6.1.1"
+          "minimum": "6.1.1"
         }
       }
     ]
