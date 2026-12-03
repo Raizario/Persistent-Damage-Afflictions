@@ -39,7 +39,7 @@ const specialScaling = {
 function targetData(target){
   const [shape,size,dimension] = String(target).split(":");
   if (/^\d+$/.test(shape)) return {
-    affects:{type:"creature",count:shape,choice:false,special:""},
+    affects:{type:"creature",count:shape==="0"?"":shape,choice:false,special:""},
     template:{type:"",units:"ft"}
   };
   if (shape === "wall" && !size) return {
@@ -211,7 +211,7 @@ export async function importSpellCatalog({quiet=false}={}){
         // catalog spells or existing items merely because they have the same name.
         const description=present.system.description?.value??"";
         if(present.getFlag(ID,"reference")&&description.includes("catalog placeholder")&&description.includes("not a verified spell transcription")){
-          updates.push({...doc,_id:present.id,"flags."+ID+".-=reference":null});
+          updates.push({...doc,_id:present.id,["flags."+ID+".-=reference"]:null});
         }
       }
       const ItemClass=pack.documentClass??Item.implementation??Item;
