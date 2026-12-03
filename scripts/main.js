@@ -11,17 +11,17 @@ const busy=new Set();
 function current(actor,type){return (actor.effects?.contents??[]).find(e=>e.getFlag(ID,"type")===type);}
 function actorFromToken(token){return token?.actor??null;}
 async function safeUpdate(effect,data){if(!owned())return;await effect.update(data);}
-async function apply(actor,type,die=4){
+async function apply(actor,type,die=4,forceEscalate=false){
  if(!owned())return ui.notifications.warn("Only the GM can change persistent afflictions in this version.");
  if(!actor||!TYPES[type])return;
  const existing=current(actor,type);let old=existing?Number(f(existing,"die",4)):0;
- if(existing){if(game.settings.get(ID,"resetOnReapply")){await existing.update({name:`${TYPES[type].name} (d${DICE.includes(Number(die))?Number(die):4})`,[`flags.${ID}.die`]:DICE.includes(Number(die))?Number(die):4,disabled:false});return;}const index=DICE.indexOf(old);if(index===4){await overflow(actor,type,existing);return;}
+ if(existing){if(!forceEscalate&&game.settings.get(ID,"resetOnReapply")){await existing.update({name:`${TYPES[type].name} (d${DICE.includes(Number(die))?Number(die):4})`,[`flags.${ID}.die`]:DICE.includes(Number(die))?Number(die):4,disabled:false});return;}const index=DICE.indexOf(old);if(index===4){await overflow(actor,type,existing);return;}
   await safeUpdate(existing,{name:`${TYPES[type].name} (d${DICE[index+1]})`,[`flags.${ID}.die`]:DICE[index+1]});return;
  }
  const size=DICE.includes(Number(die))?Number(die):4;
  await actor.createEmbeddedDocuments("ActiveEffect",[{name:`${TYPES[type].name} (d${size})`,img:iconFor(type),statuses:[`pa-${type}`],disabled:false,transfer:false,changes:[],flags:{[ID]:{type,die:size,overflow:0}}}]);
 }
-async function step(actor,type,delta){if(!owned())return;const e=current(actor,type);if(!e){if(delta>0)await apply(actor,type,4);return;}let i=DICE.indexOf(Number(f(e,"die",4)));if(delta>0){await apply(actor,type);return;}if(i<=0)await e.delete();else await e.update({name:`${TYPES[type].name} (d${DICE[i-1]})`,[`flags.${ID}.die`]:DICE[i-1]});}
+async function step(actor,type,delta){if(!owned())return;const e=current(actor,type);if(!e){if(delta>0)await apply(actor,type,4);return;}let i=DICE.indexOf(Number(f(e,"die",4)));if(delta>0){await apply(actor,type,4,true);return;}if(i<=0)await e.delete();else await e.update({name:`${TYPES[type].name} (d${DICE[i-1]})`,[`flags.${ID}.die`]:DICE[i-1]});}
 async function damage(actor,formula,type,flavor,e=null,auto=false){
  const roll=await new CONFIG.Dice.DamageRoll(formula,{}, {type,configured:true}).evaluate();
  const pending={actor:actor.uuid,type,value:roll.total,effect:e?.id??null,die:e?Number(f(e,"die",4)):null,resolved:false};
@@ -30,7 +30,7 @@ async function damage(actor,formula,type,flavor,e=null,auto=false){
  return roll;
 }
 async function resolveDamage(message,multiplier){
- if(!owned()||busy.has(message.uuid))return;
+ if(!primary()||busy.has(message.uuid))return;
  busy.add(message.uuid);
  try{
   const p=f(message,"pending",null);if(!p||p.resolved)return;
@@ -49,24 +49,25 @@ async function resolveDamage(message,multiplier){
 }
 async function overflow(actor,type,e){const count=Number(f(e,"overflow",0))+1;await e.setFlag(ID,"overflow",count);
  const msg={laceration:"Immediate 1d4 slashing damage",burning:"Immediate 1d8 fire damage",poison:`Next attack or save: -${2*count} (consumed after roll)`,rot:`Strength and Dexterity saves: -${count} until end of next turn`,corrosion:`Persistent AC penalty: -${count}; remains after active corrosion is removed`,frostbite:`No reactions until end of next turn; speed -${5*count} ft`,"psychic-strain":`Intelligence, Wisdom, Charisma saves: -${count} until end of next turn`,shock:`No reactions; attacks and saves -${count} until start of next turn`}[type];
- if(type==="laceration")await damage(actor,"1d4","slashing","Laceration overflow");
- if(type==="burning")await damage(actor,"1d8","fire","Burning overflow");
+ if(type==="laceration")await damage(actor,"1d4","slashing","Laceration overflow",null,game.settings.get(ID,"autoDamage"));
+ if(type==="burning")await damage(actor,"1d8","fire","Burning overflow",null,game.settings.get(ID,"autoDamage"));
  if(type==="corrosion")await actor.setFlag(ID,"corrosionScar",Number(f(actor,"corrosionScar",0))+1);
  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:`<div class="pa-overflow"><h3>${esc(TYPES[type].name)} — Overflow Stage ${count}</h3><p>${esc(msg)}</p><p>Persistent die remains at <strong>d12</strong>. Apply any non-damage effects manually.</p></div>`});
 }
 async function tick(actor,auto=false){if(!owned())return;for(const [type,def] of Object.entries(TYPES)){
  const e=current(actor,type);if(!e||e.disabled)continue;
+ if(!e.statuses.has(`pa-${type}`))await e.update({img:iconFor(type),statuses:[`pa-${type}`]});
  const die=Number(f(e,"die",4));if(!DICE.includes(die))continue;
  if(game.messages.contents.some(m=>{const p=f(m,"pending",null);return p&&!p.resolved&&p.actor===actor.uuid&&p.effect===e.id&&p.die===die;}))continue;
  await damage(actor,`1d${die}`,def.damage,`${def.name} persistent damage`,e,auto);
  }}
 function controls(actor){const items=Object.entries(TYPES).map(([key,def])=>{const e=current(actor,key);const die=e?`d${f(e,"die",4)}`:"—";return `<div class="pa-line"><strong>${esc(def.name)}</strong><span>${die}</span><button type="button" data-pa="toggle" data-type="${key}">${e?"On":"Off"}</button><button type="button" data-pa="add" data-type="${key}">+</button><button type="button" data-pa="down" data-type="${key}">−</button></div>`;}).join("");return `<div class="pa-panel"><p>GM condition controls. + reapplies or overflows at d12; − steps down.</p>${items}<hr/><button type="button" data-pa="tick">Resolve start-of-turn damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;}
-async function showActor(actor){if(!actor)return ui.notifications.warn("Select a token or open an actor first.");const w=new foundry.applications.api.DialogV2({window:{title:`Afflictions — ${actor.name}`},content:controls(actor),buttons:[{action:"close",label:"Close",default:true}],render:(_ev,el)=>{el.querySelectorAll("[data-pa]").forEach(b=>b.addEventListener("click",async()=>{let action=b.dataset.pa,type=b.dataset.type;try{if(action==="toggle"){const e=current(actor,type);if(e)await e.delete();else await apply(actor,type,4);}if(action==="add")await apply(actor,type);if(action==="down")await step(actor,type,-1);if(action==="tick")await tick(actor);if(action==="clear-scar")await actor.unsetFlag(ID,"corrosionScar");w.close();await showActor(actor);}catch(err){console.error(ID,err);ui.notifications.error(err.message);}}));}});await w.render(true);}
+async function showActor(actor){if(!actor)return ui.notifications.warn("Select a token or open an actor first.");const w=new foundry.applications.api.DialogV2({window:{title:`Afflictions — ${actor.name}`},content:controls(actor),buttons:[{action:"close",label:"Close",default:true}],render:(_ev,el)=>{el.querySelectorAll("[data-pa]").forEach(b=>b.addEventListener("click",async()=>{let action=b.dataset.pa,type=b.dataset.type;try{if(action==="toggle"){const e=current(actor,type);if(e)await e.delete();else await apply(actor,type,4);}if(action==="add")await step(actor,type,1);if(action==="down")await step(actor,type,-1);if(action==="tick")await tick(actor);if(action==="clear-scar")await actor.unsetFlag(ID,"corrosionScar");w.close();await showActor(actor);}catch(err){console.error(ID,err);ui.notifications.error(err.message);}}));}});await w.render(true);}
 function selectedActor(){return canvas?.tokens?.controlled?.[0]?.actor??null;}
 function openPanel(){showActor(selectedActor());}
 function itemAffliction(item){return f(item,"weaponAffliction",null);}
 async function configureItem(item){if(!owned())return;const value=itemAffliction(item)||{};const choices=Object.entries(TYPES).map(([k,v])=>`<option value="${k}" ${value.type===k?"selected":""}>${v.name}</option>`).join("");
- const result=await foundry.applications.api.DialogV2.wait({window:{title:`Affliction configuration — ${item.name}`},content:`<div class="pa-config"><label><input id="pa-enabled" type="checkbox" ${value.enabled?"checked":""}/> Apply on a confirmed hit (GM-triggered)</label><label>Condition <select id="pa-type">${choices}</select></label><label>Initial die <select id="pa-die">${DICE.map(d=>`<option value="${d}" ${Number(value.die||4)===d?"selected":""}>d${d}</option>`).join("")}</select></label><p>Weapon application is a GM action, not an automatic hit detector in this release.</p></div>`,buttons:[{action:"save",label:"Save",default:true,callback:(_ev,b)=>({enabled:b.form.elements["pa-enabled"]?.checked??b.querySelector("#pa-enabled")?.checked,type:b.querySelector("#pa-type")?.value,die:Number(b.querySelector("#pa-die")?.value)})},{action:"cancel",label:"Cancel"}]});if(result)await item.setFlag(ID,"weaponAffliction",result);
+ const result=await foundry.applications.api.DialogV2.wait({window:{title:`Affliction configuration — ${item.name}`},content:`<div class="pa-config"><label><input id="pa-enabled" type="checkbox" ${value.enabled?"checked":""}/> Apply on a confirmed hit (GM-triggered)</label><label>Condition <select id="pa-type">${choices}</select></label><label>Initial die <select id="pa-die">${DICE.map(d=>`<option value="${d}" ${Number(value.die||4)===d?"selected":""}>d${d}</option>`).join("")}</select></label><p>Weapon application is a GM action, not an automatic hit detector in this release.</p></div>`,buttons:[{action:"save",label:"Save",default:true,callback:(_ev,b)=>({enabled:b.form.elements["pa-enabled"]?.checked??b.form.querySelector("#pa-enabled")?.checked,type:b.form.querySelector("#pa-type")?.value,die:Number(b.form.querySelector("#pa-die")?.value)})},{action:"cancel",label:"Cancel"}]});if(result?.type)await item.setFlag(ID,"weaponAffliction",{...result,mode:result.enabled?"on":"off"});
 }
 async function importCatalog(){if(!owned())return;const res=await fetch(`modules/${ID}/scripts/spells.json`);if(!res.ok)throw Error("Spell catalog file unavailable");const spells=await res.json();let pack=game.packs.get(`${ID}.spells`);
  if(!pack){pack=await CompendiumCollection.createCompendium({type:"Item",label:"Persistent Afflictions — Spell Reference",name:"persistent-afflictions-spells",package:"world"});}
@@ -92,7 +93,7 @@ Hooks.on("renderChatMessageHTML",(message,html)=>{
  const root=dom(html),p=f(message,"pending",null);if(!root||!p||root.querySelector(".pa-damage-actions"))return;
  const row=document.createElement("div");row.className="pa-damage-actions";row.style.cssText="display:flex;flex-wrap:wrap;gap:4px;margin:6px 0";
  if(p.resolved)row.textContent="Persistent damage resolved";
- else if(owned()){
+ else if(primary()){
  for(const [label,m] of [["Apply ×1",1],["¼",.25],["½",.5],["×2",2],["×4",4],["×0",0]]){const b=makeButton(label,()=>resolveDamage(message,m));b.style.flex="1";row.append(b);}
  row.append(makeButton("Dismiss roll",()=>message.setFlag(ID,"pending",{...p,resolved:true,dismissed:true})));
  }
@@ -141,7 +142,7 @@ function configFor(message){
 }
 Hooks.on("createChatMessage",async message=>{
  if(!primary()||message.type!=="attack")return;
- const v=configFor(message);if(!v?.enabled||v.mode==="manual")return;
+ const v=configFor(message);if(!v?.enabled||v.mode==="manual"||v.mode==="off")return;
  if(f(message,"hitProcessed",false))return;
  await message.setFlag(ID,"hitProcessed",true);
  for(const target of message.system.evaluatedTargets??[]){
