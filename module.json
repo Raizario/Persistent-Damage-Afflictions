@@ -1,8 +1,8 @@
 {
   "id": "persistent-afflictions",
   "title": "Persistent Damage & Afflictions",
-  "description": "Standalone persistent affliction tracking with native Foundry dice rolls, optional automatic HP damage, die step-down, and overflow announcements.",
-  "version": "0.1.1",
+  "description": "Persistent afflictions with native damage rolls, token controls, activity configuration, and animated turn-start announcements.",
+  "version": "0.2.0",
   "authors": [
     {
       "name": "Xen'drik Campaign Tools"
@@ -31,5 +31,5 @@
     "styles/main.css"
   ],
   "manifest": "https://raw.githubusercontent.com/Raizario/Persistent-Damage-Afflictions/main/module.json",
-  "download": "https://github.com/Raizario/Persistent-Damage-Afflictions/releases/download/v0.1.1/persistent-afflictions-v0.1.1.zip"
+  "download": "https://github.com/Raizario/Persistent-Damage-Afflictions/archive/refs/heads/main.zip"
 }
