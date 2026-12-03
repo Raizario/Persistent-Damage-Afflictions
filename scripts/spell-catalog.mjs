@@ -64,7 +64,7 @@ function afflictionConfig(s, spec, mode){
   const scale=s.level===0&&s.scaling.includes("becomes")?"cantrip":
     s.name==="Immolation Alt."?"immolation":
     s.name==="Blade Barrier Alt."?"blade-barrier":
-    /two slot levels|6th level, the failed-save/.test(s.scaling)?"half":"none";
+    (s.name==="Rending Tornado"||/two slot levels/.test(s.scaling))?"half":"none";
   return {enabled:true,mode,type,die:Number(die),successDie:successDie?Number(successDie):null,scale};
 }
 function damageParts(s,formula,damageType){
@@ -139,6 +139,7 @@ export function makeSpellItem(s,index,{folders=false}={}){
   // individual activity records so additional activities can be configured independently.
   const list=Object.values(activityAfflictions);
   const defaultAffliction=list.length===1&&list[0].enabled?{...list[0]}:{enabled:false,mode:"off"};
+  if(list.length===1&&list[0].enabled)activityAfflictions[Object.keys(activities)[0]]={mode:"inherit",enabled:false};
   const desc=[
     "<p><strong>Classes:</strong> "+escapeHTML(s.classes.join(", "))+"</p>",
     "<p>"+escapeHTML(s.text)+"</p>",
@@ -151,7 +152,7 @@ export function makeSpellItem(s,index,{folders=false}={}){
     sort:(index+1)*100000,ownership:{default:0},
     system:{
       identifier:slug(s.name),description:{value:desc,chat:""},
-      source:{custom:"Persistent Damage & Afflictions",rules:"2024"},
+      source:{book:"Persistent Damage & Afflictions",custom:"Persistent Damage & Afflictions",page:String(s.page??""),rules:"2024"},
       level:s.level,school:s.school,method:"spell",prepared:s.level===0?2:0,
       activation:{type:activationMap[s.activation],value:null,condition:s.activation==="r"?"When a creature you can see within 60 feet suffers Overflow.":""},
       duration:castDuration(s),
