@@ -137,9 +137,9 @@ async function setManualDie(actor,type,die){
 function controls(actor){
  const items=Object.entries(TYPES).map(([key,def])=>{
   const e=current(actor,key),die=e&&!e.disabled?Number(f(e,"die",4)):0;
-  return `<div class="pa-line"><strong>${esc(def.name)}</strong><select data-pa-die-select data-type="${key}" aria-label="${esc(def.name)} severity">${[0,...DICE].map(d=>`<option value="${d}" ${d===die?"selected":""}>${d?"d"+d:"Off"}</option>`).join("")}</select></div>`;
+  return `<div class="pa-line"><strong>${esc(def.name)}</strong><button type="button" data-pa="down" data-type="${key}" title="Decrease severity" ${die?"":"disabled"}>−</button><select data-pa-die-select data-type="${key}" aria-label="${esc(def.name)} severity">${[0,...DICE].map(d=>`<option value="${d}" ${d===die?"selected":""}>${d?"d"+d:"Off"}</option>`).join("")}</select><button type="button" data-pa="add" data-type="${key}" title="${die===12?"Trigger Overflow":"Increase severity"}">+</button></div>`;
  }).join("");
- return `<div class="pa-panel"><p>Select the exact die or Off. Manual changes do not trigger Overflow.</p>${items}<hr><button type="button" data-pa="tick">Roll persistent damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;
+ return `<div class="pa-panel"><p>Select a die directly, or use − and +. At d12, + triggers Overflow.</p>${items}<hr><button type="button" data-pa="tick">Roll persistent damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;
 }
 function refreshPanel(actor){
  const w=panels.get(actor.uuid),root=dom(w?.element)?.querySelector(".pa-panel");
@@ -165,8 +165,12 @@ async function showActor(actor){
   try{
    const action=button.dataset.pa,type=button.dataset.type,e=current(actor,type);
    if(action==="toggle"){if(e&&!e.disabled){const die=Number(f(e,"die",4));await e.delete();await report(actor,type,die,0);}else await apply(actor,type,4);}
-   if(action==="add")await step(actor,type,1);
-   if(action==="down")await step(actor,type,-1);
+   if(action==="add"||action==="down"){
+    const die=e&&!e.disabled?Number(f(e,"die",4)):0;
+    if(action==="add"&&die===12){await overflow(actor,type,e);await report(actor,type,12,12,"Overflow");}
+    else if(action==="add")await setManualDie(actor,type,die?DICE[DICE.indexOf(die)+1]:4);
+    else if(die)await setManualDie(actor,type,DICE[DICE.indexOf(die)-1]??0);
+   }
    if(action==="tick")await tick(actor,false,true);
    if(action==="clear-scar")await actor.unsetFlag(ID,"corrosionScar");
   }catch(err){console.error(ID,err);ui.notifications.error(err.message);}finally{busy.delete(key);refreshPanel(actor);}
