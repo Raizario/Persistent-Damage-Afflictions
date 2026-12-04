@@ -1,6 +1,6 @@
 # Persistent Damage & Afflictions
 
-**Version 0.3.2 — Experimental build**
+**Version 0.3.3 — Experimental build**
 
 A standalone Foundry VTT module for escalating and decaying persistent damage in D&D 5e. No Midi-QOL dependency. Developed for Foundry V14 and targeting D&D 5e 6.2.x (live compatibility testing pending).
 
@@ -45,7 +45,7 @@ Example: Burning d6 + incoming Burning d12 becomes d8 normally, or d12 with the 
 
 ## Token controls
 
-As GM, right-click a token and open **Afflictions** to access the separate persistent-affliction panel. Select Off or an exact die (d4–d12) for each condition, manually roll persistent damage, or clear tracked Corrosion scars. Manual selection does not cause Overflow or emit module-specific die-change chat messages. Afflictions are stored as Active Effects with individual status identifiers and icons.
+As GM, right-click a token and open **Afflictions** to access the separate persistent-affliction panel. Select Off or an exact die (d4–d12) for each condition, manually roll persistent damage, or clear tracked Corrosion scars. Use − or + to decrease or increase by one die size; + at d12 triggers Overflow. Direct selection and ordinary manual steps do not emit module-specific die-change chat messages. Afflictions are stored as Active Effects with individual status identifiers and icons.
 
 If the HUD button is unavailable, select a token and use this script macro:
 
@@ -144,6 +144,9 @@ This version is published on main for installation and testing, not certified fo
 No Foundry core or D&D 5e system files are modified.
 
 ## Changelog
+
+### 0.3.3
+- Restore compact minus and plus buttons alongside the exact-die dropdown. Plus at d12 triggers Overflow; ordinary manual steps remain quiet.
 
 ### 0.3.2
 - Explicit character-level cantrip tiers (5, 11, 17).
