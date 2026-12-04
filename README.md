@@ -1,6 +1,6 @@
 # Persistent Damage & Afflictions
 
-**Version 0.3.0 — Experimental build**
+**Version 0.3.1 — Experimental build**
 
 A standalone Foundry VTT module for escalating and decaying persistent damage in D&D 5e. No Midi-QOL dependency. Developed for Foundry V14 and targeting D&D 5e 6.2.x (live compatibility testing pending).
 
@@ -57,9 +57,9 @@ await game.persistentAfflictions.showActor(canvas.tokens.controlled[0].actor);
 
 At the beginning of a creature's turn, the module rolls each active affliction, largest die first. Ties are shuffled randomly. It creates real D&D 5e DamageRoll chat messages, intended to support Dice So Nice.
 
-The active GM can resolve each card using Apply ×1, ¼, ½, ×2, ×4, or ×0. Damage is directed to the afflicted actor through the system's native damage application pipeline rather than direct HP subtraction. This is intended to respect resistance, immunity, vulnerability, damage reduction, and temporary HP. The die steps down after successful application, not when the roll appears.
+The active GM resolves each card using the native D&D 5e damage application tray and its multipliers. Damage is directed to the afflicted actor through the system's native damage application pipeline rather than direct HP subtraction. This is intended to respect resistance, immunity, vulnerability, damage reduction, and temporary HP. The die steps down after successful application, not when the roll appears.
 
-Dismiss an unwanted or outdated roll without stepping down the die. An unresolved roll blocks another outstanding roll for the same effect and die. Resolve or dismiss it before rolling again.
+Dismiss a roll without stepping down the die. Unresolved rolls no longer block subsequent turns. Older rolls can still apply damage, but will not step down an affliction that has changed since the roll. Reverse Affliction Resolution restores the previous die if it has not changed subsequently; it does not undo HP damage. Explicit chat feedback reports changes or unchanged severity. Combat turn processing waits 750 ms after turn/round or pending initiative changes and tracks combatant IDs once per round; compatibility with slow initiative rerolls needs live testing.
 
 ## Screen announcements
 
@@ -144,6 +144,12 @@ This version is published on main for installation and testing, not certified fo
 No Foundry core or D&D 5e system files are modified.
 
 ## Changelog
+
+### 0.3.1
+- Fix item Details/activity field placement and token panel click handling, five-column controls and live refresh.
+- Use native damage cards, guarded application, optional reversal of affliction resolution, and allow unresolved rolls across turns.
+- Add explicit die-change feedback and initiative stabilization with per-combatant per-round deduplication.
+- Live testing still required; outside-combat automation was confirmed working by the user in v0.3.0.
 
 ### 0.3.0
 - Complete 58-spell catalog with rules, source pages, thematic native icon paths, and 76 activities.
