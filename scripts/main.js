@@ -40,8 +40,10 @@ async function damage(actor,formula,type,flavor,e=null,auto=false,announcement=n
  const pending={actor:actor.uuid,type,value:roll.total,effect:e?.id??null,affliction:e?f(e,"type",null):null,die:e?Number(f(e,"die",4)):null,revision:e?f(e,"revision",null):null,resolved:false};
  const token=actor.token??actor.getActiveTokens?.(true,true)?.[0];
  const tokenDoc=token?.document??token;
- const targets=[{actor:actor.uuid,...(tokenDoc?.uuid?{token:tokenDoc.uuid}:{})}];
- const message=await roll.toMessage({type:"damage",system:{targets},speaker:ChatMessage.getSpeaker({actor}),flavor,flags:{[ID]:{pending,announcement}}});
+ const targets=tokenDoc?.uuid?[{token:tokenDoc.uuid,actor:actor.uuid}]:[];
+ let message;
+ try{message=await roll.toMessage({type:"damage",system:{targets},speaker:ChatMessage.getSpeaker({actor}),flavor,flags:{[ID]:{pending,announcement}}});}
+ catch(err){console.warn(ID,"Native damage card rejected; using compatible roll card",err);message=await roll.toMessage({speaker:ChatMessage.getSpeaker({actor}),flavor:flavor+" — "+type+" damage",flags:{[ID]:{pending,announcement}}});}
  if(auto&&message)await resolveDamage(message,1);
  return roll;
 }
@@ -121,16 +123,23 @@ async function tick(actor,auto=false,announce=false){
  for(const {type,def,e,die} of entries){
   if(!actor.effects.get(e.id)||e.disabled||Number(f(e,"die",4))!==die)continue;
   if(!e.statuses.has(`pa-${type}`))await e.update({img:iconFor(type),statuses:[`pa-${type}`]});
-  await damage(actor,`1d${die}`,def.damage,`${def.name} persistent damage`,e,auto,announce?type:null);
+  try{await damage(actor,`1d${die}`,def.damage,`${def.name} persistent damage`,e,auto,announce?type:null);}catch(err){console.error(ID,err);ui.notifications.error(def.name+": "+err.message);}
  }
 }
 const panels=new Map();
+async function setManualDie(actor,type,die){
+ if(!owned()||!TYPES[type]||![0,...DICE].includes(die))return;
+ const e=current(actor,type);
+ if(!die){if(e)await e.delete();return;}
+ if(e){if(e.disabled||Number(f(e,"die",4))!==die)await changeDie(e,type,die);}
+ else await actor.createEmbeddedDocuments("ActiveEffect",[effectData(type,die)]);
+}
 function controls(actor){
  const items=Object.entries(TYPES).map(([key,def])=>{
-  const e=current(actor,key),on=e&&!e.disabled,die=on?"d"+f(e,"die",4):"—";
-  return `<div class="pa-line"><strong>${esc(def.name)}</strong><span>${die}</span><button type="button" data-pa="toggle" data-type="${key}" aria-pressed="${!!on}">${on?"On":"Off"}</button><button type="button" data-pa="add" data-type="${key}">+</button><button type="button" data-pa="down" data-type="${key}" ${on?"":"disabled"}>−</button></div>`;
+  const e=current(actor,key),die=e&&!e.disabled?Number(f(e,"die",4)):0;
+  return `<div class="pa-line"><strong>${esc(def.name)}</strong><select data-pa-die-select data-type="${key}" aria-label="${esc(def.name)} severity">${[0,...DICE].map(d=>`<option value="${d}" ${d===die?"selected":""}>${d?"d"+d:"Off"}</option>`).join("")}</select></div>`;
  }).join("");
- return `<div class="pa-panel"><p>Toggle or adjust an affliction.</p>${items}<hr><button type="button" data-pa="tick">Roll persistent damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;
+ return `<div class="pa-panel"><p>Select the exact die or Off. Manual changes do not trigger Overflow.</p>${items}<hr><button type="button" data-pa="tick">Roll persistent damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;
 }
 function refreshPanel(actor){
  const w=panels.get(actor.uuid),root=dom(w?.element)?.querySelector(".pa-panel");
@@ -144,6 +153,11 @@ async function showActor(actor){
  await w.render({force:true});
  const root=dom(w.element);
  if(!root)throw Error("Affliction dialog element unavailable");
+ root.addEventListener("change",async ev=>{
+  const select=ev.target.closest("[data-pa-die-select]");if(!select)return;ev.stopPropagation();
+  const key=actor.uuid+":panel";if(busy.has(key))return;busy.add(key);
+  try{await setManualDie(actor,select.dataset.type,Number(select.value));}catch(err){console.error(ID,err);ui.notifications.error(err.message);}finally{busy.delete(key);refreshPanel(actor);}
+ });
  root.addEventListener("click",async ev=>{
   const button=ev.target.closest("[data-pa]");if(!button||button.disabled)return;
   ev.preventDefault();ev.stopPropagation();
@@ -189,11 +203,12 @@ function scheduleTurn(combat){
   if(!h||h.round!==combat.round){h={round:combat.round,seen:new Set()};turnHistory.set(combat.id,h);}
   if(h.seen.has(c.id))return;
   h.seen.add(c.id);
-  try{await tick(c.actor,game.settings.get(ID,"autoDamage"),true);}catch(err){console.error(ID,err);ui.notifications.error(err.message);}
+  try{await tick(c.actor,game.settings.get(ID,"autoDamage"),true);}catch(err){h.seen.delete(c.id);console.error(ID,err);ui.notifications.error(err.message);}
  },750));
 }
 Hooks.on("updateCombat",(combat,changed)=>{if("turn" in changed||"round" in changed)scheduleTurn(combat);});
 Hooks.on("updateCombatant",(c,changed)=>{if("initiative" in changed&&turnTimers.has(c.parent?.id))scheduleTurn(c.parent);});
+Hooks.on("combatTurnChange",(combat)=>scheduleTurn(combat));
 Hooks.on("deleteCombat",c=>{clearTimeout(turnTimers.get(c.id));turnTimers.delete(c.id);turnHistory.delete(c.id);});
 Hooks.on("getSceneControlButtons",controls=>{if(!owned())return;const tokens=Array.isArray(controls)?controls.find(x=>x.name==="tokens"):controls.tokens;if(!tokens)return;const tool={name:"persistent-afflictions",title:"Persistent Afflictions",icon:"fas fa-droplet",button:true,onClick:openPanel};if(Array.isArray(tokens.tools))tokens.tools.push(tool);else tokens.tools[tool.name]=tool;});
 
@@ -210,7 +225,10 @@ Hooks.on("renderChatMessageHTML",(message,html)=>{
   root.querySelectorAll("damage-application").forEach(el=>el.remove());
   const status=document.createElement("p");status.textContent=p.reversed?"Affliction resolution reversed (HP unchanged)":p.dismissed?"Roll dismissed":p.stepped?"Persistent damage resolved; die stepped down":"Persistent damage resolved; die unchanged";row.append(status);
   if(primary()&&p.stepped&&!p.reversed)row.append(makeButton("Reverse affliction resolution",()=>reverseResolution(message)));
- }else if(primary())row.append(makeButton("Dismiss roll",()=>message.setFlag(ID,"pending",{...p,resolved:true,dismissed:true})));
+ }else if(primary()){
+ if(message.type!=="damage")for(const [label,m] of [["Apply",1],["¼",.25],["½",.5],["×2",2],["×4",4],["×0",0]])row.append(makeButton(label,()=>resolveDamage(message,m)));
+ row.append(makeButton("Dismiss roll",()=>message.setFlag(ID,"pending",{...p,resolved:true,dismissed:true})));
+ }
  (root.querySelector(".message-content")??root).append(row);
 });
 Hooks.on("renderTokenHUD",(app,html)=>{
@@ -261,8 +279,8 @@ function configFor(message){
  if(!v?.enabled||!v.scale||!DICE.includes(Number(v.die)))return v;
  let increase=0,steps=0;
  if(v.scale==="cantrip"){
-  increase=Number(item.system.scalingIncrease??0);
-  steps=Math.max(0,increase);
+  const level=Number(item.actor?.system?.details?.level??item.actor?.system?.details?.cr??0);
+  steps=Number.isFinite(level)&&level>0?[5,11,17].filter(n=>level>=n).length:Math.min(3,Math.max(0,Number(item.system.scalingIncrease??0)||0));
  }else{
   const origin=message.getOriginatingMessage?.();
   increase=Math.max(0,Number(origin?.system?.scaling??message.system?.scaling??0)||0);
