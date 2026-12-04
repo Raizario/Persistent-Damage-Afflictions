@@ -13,7 +13,7 @@ function current(actor,type){return (actor.effects?.contents??[]).find(e=>e.getF
 function actorFromToken(token){return token?.actor??null;}
 async function safeUpdate(effect,data){if(!owned())return;await effect.update(data);}
 async function report(actor,type,before,after,reason=""){
- const text=before===after?"remains at d"+after:!after?"cleared":!before?"applied at d"+after:"d"+before+" → d"+after;
+ const text=before===after?(after?"remains at d"+after:"remains cleared"):!after?"cleared":!before?"applied at d"+after:"d"+before+" → d"+after;
  await ChatMessage.create({speaker:ChatMessage.getSpeaker({actor}),content:"<p><strong>"+esc(TYPES[type].name)+"</strong>: "+esc(text)+(reason?" — "+esc(reason):"")+"</p>"});
 }
 const effectData=(type,die)=>({name:TYPES[type].name+" (d"+die+")",img:iconFor(type),statuses:["pa-"+type],disabled:false,transfer:false,changes:[],flags:{[ID]:{type,die,overflow:0,revision:foundry.utils.randomID()}}});
@@ -50,9 +50,10 @@ async function resolveDamage(message,multiplier){
  const p=f(message,"pending",null);if(!p||p.resolved)return;
  const actor=await fromUuid(p.actor);if(!actor?.applyDamage)throw Error("Afflicted actor is unavailable");
  await actor.applyDamage([{type:p.type,value:p.value,properties:new Set()}],{multiplier,origin:message,isDelta:true});
+ await completion.get(message.uuid);
 }
 function damageOrigin(options){return options?.origin??options?.originatingMessage;}
-const applying=new Set();
+const applying=new Set(), completion=new Map();
 Hooks.on("dnd5e.preApplyDamage",(actor,amount,updates,options)=>{
  const m=damageOrigin(options),p=m?.getFlag?.(ID,"pending");
  if(!p)return;
@@ -63,13 +64,14 @@ Hooks.on("dnd5e.preApplyDamage",(actor,amount,updates,options)=>{
  // Release the lock if another hook cancels the HP update.
  setTimeout(()=>applying.delete(m.uuid),10000);
 });
-Hooks.on("dnd5e.applyDamage",async(actor,amount,options)=>{
+Hooks.on("dnd5e.applyDamage",(actor,amount,options)=>{
  const m=damageOrigin(options),p=m?.getFlag?.(ID,"pending");
  if(!primary()||!p||p.resolved||actor.uuid!==p.actor)return;
- try{
+ const task=(async()=>{try{
   const e=p.effect?actor.effects.get(p.effect):null;
   const type=p.affliction??(e&&f(e,"type",null));
-  const old=e?Number(f(e,"die",4)):0;
+  const live=type?current(actor,type):e;
+  const old=live&&!live.disabled?Number(f(live,"die",4)):0;
   const matches=e&&!e.disabled&&old===p.die&&f(e,"revision",null)===(p.revision??null);
   let after=old,afterRevision=null;
   if(matches){
@@ -78,7 +80,8 @@ Hooks.on("dnd5e.applyDamage",async(actor,amount,options)=>{
   }
   await m.setFlag(ID,"pending",{...p,affliction:type,resolved:true,stepped:!!matches,after,afterRevision});
   if(type)await report(actor,type,old,after,matches?"persistent damage resolved":"damage applied; affliction unchanged (older roll)");
- }catch(err){console.error(ID,err);ui.notifications.error(err.message);}finally{applying.delete(m.uuid);}
+ }catch(err){console.error(ID,err);ui.notifications.error(err.message);}finally{applying.delete(m.uuid);}})();
+ completion.set(m.uuid,task);task.finally(()=>completion.delete(m.uuid));
 });
 async function reverseResolution(message){
  if(!primary()||busy.has(message.uuid))return;
@@ -130,7 +133,7 @@ function controls(actor){
  return `<div class="pa-panel"><p>Toggle or adjust an affliction.</p>${items}<hr><button type="button" data-pa="tick">Roll persistent damage</button><button type="button" data-pa="clear-scar">Clear corrosion AC scars (${Number(f(actor,"corrosionScar",0))})</button></div>`;
 }
 function refreshPanel(actor){
- const w=panels.get(actor.uuid),root=w?.element?.querySelector?.(".pa-panel");
+ const w=panels.get(actor.uuid),root=dom(w?.element)?.querySelector(".pa-panel");
  if(root){const temp=document.createElement("div");temp.innerHTML=controls(actor);root.replaceWith(temp.firstElementChild);}
 }
 async function showActor(actor){
@@ -139,7 +142,8 @@ async function showActor(actor){
  const w=new foundry.applications.api.DialogV2({window:{title:"Afflictions — "+actor.name},content:controls(actor),buttons:[{action:"close",label:"Close",default:true}]});
  panels.set(actor.uuid,w);
  await w.render({force:true});
- const root=w.element;
+ const root=dom(w.element);
+ if(!root)throw Error("Affliction dialog element unavailable");
  root.addEventListener("click",async ev=>{
   const button=ev.target.closest("[data-pa]");if(!button||button.disabled)return;
   ev.preventDefault();ev.stopPropagation();
